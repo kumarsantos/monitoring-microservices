@@ -1,0 +1,25 @@
+{
+  "name": "@org/monitoring-service-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@org/monitoring-service"
+    ],
+    "targets": {
+      "e2e": {
+        "command": "jest --passWithNoTests",
+        "options": {
+          "cwd": "monitoring-service-e2e"
+        },
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "dependsOn": [
+          "@org/monitoring-service:build",
+          "@org/monitoring-service:serve"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+groups:
+  - name: nestjs-service
+    rules:
+      - alert: NestJsAppDown
+        expr: up{job="nestjs-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'NestJS app scrape target is down'
+          description: 'Prometheus cannot scrape {{ $labels.instance }} for more than 1m.'
+
+      - alert: HighHttpErrorRate
+        expr: |
+          (
+            sum(rate(nestjs_http_request_errors_total[5m]))
+            /
+            clamp_min(sum(rate(nestjs_http_request_total[5m])), 1e-9)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High HTTP error rate (>5%)'
+          description: 'Error rate is {{ $value | humanizePercentage }} over the last 5m.'
+
+      - alert: HighHttpLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(nestjs_http_request_duration_seconds_bucket[5m]))
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High HTTP p95 latency (>500ms)'
+          description: 'p95 latency is {{ $value }}s over the last 5m.'
+
+      - alert: HighCpuUtilization
+        expr: nestjs_process_cpu_utilization_ratio > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High CPU utilization (>80%)'
+          description: 'CPU utilization is {{ $value | humanizePercentage }} of total capacity.'
+
+      - alert: HighMemoryUsage
+        expr: nestjs_process_memory_usage_bytes{type="rss"} > 536870912
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High memory usage (>512MiB RSS)'
+          description: 'Resident set size is {{ $value | humanize1024 }}B.'
+
+      - alert: HighEventLoopLag
+        expr: nodejs_eventloop_lag_p99_seconds > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High event loop lag (>100ms p99)'
+          description: 'Event loop lag p99 is {{ $value }}s.'
+
+      - alert: TooManyInFlightRequests
+        expr: nestjs_http_requests_in_flight > 100
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Too many in-flight HTTP requests (>100)'
+          description: '{{ $value }} requests are currently being processed.'

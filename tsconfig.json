@@ -4,16 +4,10 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/gateway-e2e"
+      "path": "./monitoring-service-e2e"
     },
     {
-      "path": "./apps/gateway"
-    },
-    {
-      "path": "./apps/payment-e2e"
-    },
-    {
-      "path": "./apps/payment"
+      "path": "./monitoring-service"
     }
   ],
   "compilerOptions": {}
